@@ -85,7 +85,11 @@ jobs:
         run: |
           set -e
           rm -f StremioDE-2.1.5-b32.ipa
-          (cd work && zip -qry ../StremioDE-2.1.5-b32.ipa Payload)
+          mkdir -p work/SwiftSupport/iphoneos
+          SWIFTDIR="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos"
+          if [ -d "$SWIFTDIR" ]; then cp "$SWIFTDIR"/*.dylib work/SwiftSupport/iphoneos/; fi
+          ls work/SwiftSupport/iphoneos | head
+          (cd work && zip -qry ../StremioDE-2.1.5-b32.ipa Payload SwiftSupport)
           ls -l StremioDE-2.1.5-b32.ipa
       - uses: actions/upload-artifact@v4
         with:
