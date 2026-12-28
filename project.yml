@@ -1,0 +1,51 @@
+name: StremioVPN
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: 5V8D88D736
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    SWIFT_VERSION: "5.0"
+    ENABLE_BITCODE: NO
+targets:
+  StremioVPNExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: vpn
+        excludes:
+          - Info.plist
+      - path: WireGuardKit
+      - path: WireGuardKitC
+      - path: WireGuardKitGo/dummy.c
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timluist.stremiode.vpn
+        PRODUCT_NAME: StremioVPNExtension
+        INFOPLIST_FILE: vpn/Info.plist
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
+        LIBRARY_SEARCH_PATHS: "$(SRCROOT)/build/wg"
+        OTHER_LDFLAGS: "$(inherited) -lwg-go -framework NetworkExtension -framework Network -framework Foundation"
+        GENERATE_INFOPLIST_FILE: NO
+  StremioVPNInject:
+    type: library.dynamic
+    platform: iOS
+    sources:
+      - path: inject
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timluist.stremiode.vpninject
+        PRODUCT_NAME: StremioVPNInject
+        INSTALL_PATH: "@executable_path/Frameworks"
+        DYLIB_INSTALL_NAME_BASE: "@executable_path/Frameworks"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/Frameworks"
+        OTHER_LDFLAGS: "$(inherited) -framework NetworkExtension -framework Foundation"
+        DEFINES_MODULE: NO
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES

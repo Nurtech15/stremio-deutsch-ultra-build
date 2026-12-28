@@ -1,0 +1,99 @@
+{
+  "port": 7811,
+  "host": "127.0.0.1",
+  "cacheTtlMs": 1800000,
+  "realDebridApiKey": "__RD_KEY__",
+  "upstreams": [
+    {
+      "id": "torrentio",
+      "name": "Torrentio",
+      "shortName": "Torrentio",
+      "languageFiltered": false,
+      "enabled": true,
+      "manifestUrl": "https://torrentio.strem.fun/providers=yts,eztv,rarbg,1337x,ext,thepiratebay,kickasstorrents,torrentgalaxy,uindex,knaben,magnetdl,horriblesubs,nyaasi,animetosho,tokyotosho,anidex,nekobt,rutor,rutracker,comando,bludv,micoleaodublado,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents|sort=quality|language=german|qualityfilter=threed,480p,other,unknown|debridoptions=nodownloadlinks,nocatalog|realdebrid=ZQGNVFOVMFEX47F55UQ4NTF7QQQ5BSHRC7N2NOXDGKRHHDLJAU4A/manifest.json"
+    },
+    {
+      "id": "torrentsdb",
+      "name": "TorrentsDB",
+      "shortName": "TorrentsDB",
+      "languageFiltered": false,
+      "enabled": true,
+      "probeTimeoutMs": 8000,
+      "manifestUrl": "https://torrentsdb.com/eyJwcm92aWRlcnMiOlsieXRzIiwiZXp0diIsIjEzMzd4IiwidG9ycmVudGNzdiIsIjFsb3UiLCJueWFhIiwic2t0b3JyZW50IiwiMXRhbWlsYmxhc3RlcnMiLCJsaW1ldG9ycmVudCIsIjF0YW1pbG12IiwicmFyZ2IiLCJrbmFiZW4iLCJ0aGVwaXJhdGViYXkiLCJraWNrYXNzdG9ycmVudHMiLCJhbmltZXRvc2hvIiwiZXh0cmVtbHltdG9ycmVudHMiLCJ5Z2d0b3JyZW50IiwidG9reW90b3NobyIsInJ1dG9yIiwicnV0cmFja2VyIiwidG9ycmVudDkiLCJpbGNvcnNhcm9uZXJvIl0sImxhbmd1YWdlIjpbImdlcm1hbiJdLCJxdWFsaXR5ZmlsdGVyIjpbInRocmVlZCIsIjQ4MHAiLCJvdGhlciIsInVua25vd24iXSwic29ydCI6InF1YWxpdHkiLCJyZWFsZGVicmlkIjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSIsImRlYnJpZG9wdGlvbnMiOlsibm9jYXRhbG9nIl19/manifest.json"
+    },
+    {
+      "id": "mediafusion",
+      "name": "MediaFusion",
+      "shortName": "MediaFusion",
+      "languageFiltered": false,
+      "enabled": true,
+      "manifestUrl": "https://mediafusion.elfhosted.com/D--Wyl50SSMmocCPnrljT2qI13LQkrhxCXS5TZDw4tayA2WYINcDBEccXGjCNj941JUmjt2QbSltRt7oQNNjT5AQb6MNwVB-bZL0J3sZdpRIzkv2i3TP_Y5OEHkm6r2O9OMwZr6YfDl4u6tB6j678WnQLbGp1i3uIkas8U2812vpu3PC0WnDT7zAdh7ZMR4K3XvKhcmrx0Q3x6d1kknUfro-GywrgoyJ88c4jdDwrnkbkLN_bX6cIWPHlBXRM3UsQiKT7dQhJlbN3esAKqbq3a-BSYiUcNbO_sKtvLFfXDgO0po5DO-aW_zEdw44hERaE7Q01_TLQ-EB6uhHSOGA8GC3te5biV1VZgoyAYKW98M2ONwqkc76sacqEREXNiTmT4yxkOkukjjtGhBf9CIeddgw77ww28bQ-YtktRpXnyomX80OV8-JI8h-YwOzy9Szb2mlD52SisYw4E9je0LRb_KsYV1OgT1zYQ7fM0ACqpopdXPdNgyNv9bpHkun1Wfqyrmb14oh-DuLR_iph3S0busvdzL0cysER7PH2ooX2aWhUZPyqeZn3jQF9B7nOhMao1oX6NY8kAK7WHm0J2Z74ScBA6cuWpmH1bi3K2pEH5lGa8HESmfi975HcOv7l45NA3dl1MlrYzNcHQWDgdzR3XiqdukEBtsNU4tXvI5DeyXhF545a0QTP16HyYyjp4-U8iAsnCvc6cl-IYw-UMpWu_7g-gqnwCTfV2sQl_FFLBdNi4cPpl68rHcy3hQNAobevv0AvkAVj_IlCbcpuxoNpvAuazY9SmZbdEsIlb4JqmTN-egZQzf4ozpxVChZw1-THOb3sQeGSYa0E12Vwi88taiesaoHkUzQ1TBrVQ7wfiKHvmnaB20_8lvHm9k2tzrnde2zVUy_xyrv_DAuFqCX80pjRNCwoGr4FPRTyuZ8UeytL9XtC7r00337bHHvDtmqJwD7rwM62WX1xP2uG43UJfEGL6q0hmZ551HXmSw9oje7mN5rQamNRwkfIZJcRhan4t0Nsh9hq_pFQWZxDESLLfkigTFpFOLyRknSDNiH0DPvXXTfGT5VCm5jAUECzM0GFHS0ivETS1hstjL8WP29dqOa3PVn9olKP7fQtYXhfgt5XROQpKm6tIwkC1q_bAKj7MmrVEOj-TJxOM6K7daaCDb7QmroaH4r5YnAu69NnfSWOjhpMrf79Tc3dVhGgs8ElYAWLnkeJbUsoM4UHO-q9mygHOa6FeBmbkoMHcBhvl4V21Wls4FbNE-MzqBvUsogK_/manifest.json"
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "shortName": "Comet",
+      "languageFiltered": true,
+      "enabled": true,
+      "manifestUrl": "https://comet.elfhosted.com/eyJtYXhSZXN1bHRzUGVyUmVzb2x1dGlvbiI6MCwibWF4U2l6ZSI6MCwiY2FjaGVkT25seSI6dHJ1ZSwic29ydENhY2hlZFVmY2FjaGVkVG9nZXRoZXIiOmZhbHNlLCJyZW1vdmVUcmFzaCI6dHJ1ZSwicmVzdWx0Rm9ybWF0IjpbImFsbCJdLCJkZWJyaWRTZXJ2aWNlcyI6W3sic2VydmljZSI6InJlYWxkZWJyaWQiLCJhcGlLZXkiOiJaUUdOVkZPVk1GRVg0N0Y1NVVRNE5URjdRUVE1QlNIUkM3TjJOT1hER0tSSEhETEpBVTRBIn1dLCJlbmFibGVUb3JyZW50IjpmYWxzZSwiZGVkdXBsaWNhdGVTdHJlYW1zIjp0cnVlLCJzY3JhcGVEZWJyaWRBY2NvdW50VG9ycmVudHMiOmZhbHNlLCJkZWJyaWRTdHJlYW1Qcm94eVBhc3N3b3JkIjoiIiwibGFuZ3VhZ2VzIjp7InJlcXVpcmVkIjpbImRlIl0sImFsbG93ZWQiOltdLCJleGNsdWRlIjpbXSwicHJlZmVycmVkIjpbImRlIl19LCJyZXNvbHV0aW9ucyI6eyJyMTQ0MHAiOmZhbHNlLCJyNzIwcCI6ZmFsc2UsInI1NzZwIjpmYWxzZSwicjQ4MHAiOmZhbHNlLCJyMzYwcCI6ZmFsc2UsInIyNDBwIjpmYWxzZSwidW5rbm93biI6ZmFsc2V9LCJvcHRpb25zIjp7InJlbW92ZV9yYW5rc191bmRlciI6LTEwMDAwMDAwMDAwLCJhbGxvd19lbmdsaXNoX2luX2xhbmd1YWdlcyI6ZmFsc2UsInJlbW92ZV91bmtub3duX2xhbmd1YWdlcyI6dHJ1ZX19/manifest.json",
+      "backupManifestUrls": [
+        "https://comet.feels.legal/eyJtYXhSZXN1bHRzUGVyUmVzb2x1dGlvbiI6MCwibWF4U2l6ZSI6MCwiY2FjaGVkT25seSI6dHJ1ZSwic29ydENhY2hlZFVmY2FjaGVkVG9nZXRoZXIiOmZhbHNlLCJyZW1vdmVUcmFzaCI6dHJ1ZSwicmVzdWx0Rm9ybWF0IjpbImFsbCJdLCJkZWJyaWRTZXJ2aWNlcyI6W3sic2VydmljZSI6InJlYWxkZWJyaWQiLCJhcGlLZXkiOiJaUUdOVkZPVk1GRVg0N0Y1NVVRNE5URjdRUVE1QlNIUkM3TjJOT1hER0tSSEhETEpBVTRBIn1dLCJlbmFibGVUb3JyZW50IjpmYWxzZSwiZGVkdXBsaWNhdGVTdHJlYW1zIjp0cnVlLCJzY3JhcGVEZWJyaWRBY2NvdW50VG9ycmVudHMiOmZhbHNlLCJkZWJyaWRTdHJlYW1Qcm94eVBhc3N3b3JkIjoiIiwibGFuZ3VhZ2VzIjp7InJlcXVpcmVkIjpbImRlIl0sImFsbG93ZWQiOltdLCJleGNsdWRlIjpbXSwicHJlZmVycmVkIjpbImRlIl19LCJyZXNvbHV0aW9ucyI6eyJyMTQ0MHAiOmZhbHNlLCJyNzIwcCI6ZmFsc2UsInI1NzZwIjpmYWxzZSwicjQ4MHAiOmZhbHNlLCJyMzYwcCI6ZmFsc2UsInIyNDBwIjpmYWxzZSwidW5rbm93biI6ZmFsc2V9LCJvcHRpb25zIjp7InJlbW92ZV9yYW5rc191bmRlciI6LTEwMDAwMDAwMDAwLCJhbGxvd19lbmdsaXNoX2luX2xhbmd1YWdlcyI6ZmFsc2UsInJlbW92ZV91bmtub3duX2xhbmd1YWdlcyI6dHJ1ZX19/manifest.json"
+      ],
+      "probeTimeoutMs": 9000
+    },
+    {
+      "id": "stremthru",
+      "name": "StremThru Torz",
+      "shortName": "StremThru",
+      "languageFiltered": false,
+      "enabled": true,
+      "probeTimeoutMs": 11000,
+      "manifestUrl": "https://stremthru.elfhosted.com/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicmQiLCJ0IjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSJ9XSwiY2FjaGVkIjp0cnVlfQ==/manifest.json",
+      "backupManifestUrls": [
+        "https://stremthru.13377001.xyz/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicmQiLCJ0IjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSJ9XSwiY2FjaGVkIjp0cnVlfQ==/manifest.json",
+        "https://stremthru.stremio.ru/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicmQiLCJ0IjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSJ9XSwiY2FjaGVkIjp0cnVlfQ==/manifest.json"
+      ]
+    },
+    {
+      "id": "webstreamr",
+      "name": "WebStreamr (DE Web-Fallback)",
+      "shortName": "WebStreamr",
+      "kind": "http",
+      "fallbackOnly": true,
+      "languageFiltered": true,
+      "allowedResolutions": [
+        "4k",
+        "1080p",
+        "720p",
+        "sd",
+        "unknown"
+      ],
+      "timeoutMs": 17000,
+      "attemptTimeoutMs": 15000,
+      "retries": 1,
+      "enabled": true,
+      "manifestUrl": "https://87d6a6ef6b58-webstreamrmbg.baby-beamup.club/%7B%22de%22%3A%22on%22%7D/manifest.json"
+    }
+  ],
+  "filter": {
+    "requireGermanAudio": true,
+    "requireRealDebrid": true,
+    "allowedResolutions": [
+      "4k",
+      "1080p"
+    ],
+    "maxResults": 60,
+    "perUpstreamTimeoutMs": 18000,
+    "webFallbackBelowRd": {
+      "movie": 0,
+      "series": 4
+    },
+    "camResolutions": [
+      "720p",
+      "sd",
+      "unknown"
+    ],
+    "validateStreams": false
+  },
+  "publicUrl": "http://127.0.0.1:7811"
+}

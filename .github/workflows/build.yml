@@ -1,0 +1,93 @@
+﻿name: Build Stremio DE VPN IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Build libwg-go.a for ios arm64
+        run: |
+          set -e
+          SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
+          make -C WireGuardKitGo PLATFORM_NAME=iphoneos ARCHS=arm64 SDKROOT="$SDKROOT" CONFIGURATION_BUILD_DIR="$GITHUB_WORKSPACE/build/wg" CONFIGURATION_TEMP_DIR="$GITHUB_WORKSPACE/build/wgtmp" build
+          ls -l build/wg
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build VPN appex and inject dylib
+        run: |
+          set -e
+          xcodebuild -project StremioVPN.xcodeproj -target StremioVPNExtension -configuration Release -sdk iphoneos ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO SYMROOT="$GITHUB_WORKSPACE/build/xcode" build
+          xcodebuild -project StremioVPN.xcodeproj -target StremioVPNInject -configuration Release -sdk iphoneos ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO SYMROOT="$GITHUB_WORKSPACE/build/xcode" build
+          find build/xcode -maxdepth 4 -name '*.appex' -o -name '*.dylib'
+      - name: Download Stremio IPA and prepare app
+        env:
+          RD_API_KEY: ${{ secrets.RD_API_KEY }}
+        run: |
+          set -e
+          sed "s/__RD_KEY__/$RD_API_KEY/g" payload/config.template.json > payload/config.json
+          curl -fL --retry 3 -o stremio_official.ipa 'https://dl.strem.io/apple/2.1.5b30/ios/stremio_iOS.ipa'
+          rm -rf work && mkdir work && unzip -q stremio_official.ipa -d work
+          APP="work/Payload/Stremio.app"
+          cp payload/Stremio.patched "$APP/Stremio"
+          cp payload/App-Info.plist "$APP/Info.plist"
+          cp payload/Widget-Info.plist "$APP/PlugIns/StremioDownloadsWidget.appex/Info.plist"
+          cp payload/profile_main.mobileprovision "$APP/embedded.mobileprovision"
+          cp payload/profile_ext.mobileprovision "$APP/PlugIns/StremioDownloadsWidget.appex/embedded.mobileprovision"
+          cp payload/embedded-addon.js payload/config.json payload/catalogs.json payload/manual-streams.json payload/scene-rd.json "$APP/"
+          printf '\n' >> "$APP/server.js"
+          cat payload/embedded-addon.js >> "$APP/server.js"
+          APPEX=$(find build/xcode -maxdepth 4 -name 'StremioVPNExtension.appex' -type d | head -1)
+          echo "APPEX=$APPEX"
+          cp -R "$APPEX" "$APP/PlugIns/StremioVPNExtension.appex"
+          cp payload/profile_vpn.mobileprovision "$APP/PlugIns/StremioVPNExtension.appex/embedded.mobileprovision"
+          DYLIB=$(find build/xcode -maxdepth 4 -name '*StremioVPNInject*.dylib' | head -1)
+          echo "DYLIB=$DYLIB"
+          cp "$DYLIB" "$APP/Frameworks/libStremioVPNInject.dylib"
+          clang -O2 -o build/insert_dylib insert_dylib/main.c
+          build/insert_dylib --inplace --strip-codesig --all-yes '@executable_path/Frameworks/libStremioVPNInject.dylib' "$APP/Stremio"
+      - name: Sign app
+        env:
+          DIST_P12_BASE64: ${{ secrets.DIST_P12_BASE64 }}
+          DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          set -e
+          echo "$DIST_P12_BASE64" | base64 -d > "$RUNNER_TEMP/dist.p12"
+          KC="$RUNNER_TEMP/build.keychain-db"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
+          security import "$RUNNER_TEMP/dist.p12" -P "$DIST_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security list-keychain -d user -s "$KC"
+          IDENTITY=$(security find-identity -v -p codesigning "$KC" | awk -F'"' '/Apple Distribution/{print $2; exit}')
+          echo "IDENTITY=$IDENTITY"
+          APP="work/Payload/Stremio.app"
+          for f in "$APP"/Frameworks/*.framework; do
+            [ -d "$f" ] && codesign --force --sign "$IDENTITY" --timestamp "$f"
+          done
+          codesign --force --sign "$IDENTITY" --timestamp "$APP/Frameworks/libStremioVPNInject.dylib"
+          codesign --force --sign "$IDENTITY" --timestamp --entitlements payload/entitlements_ext.plist "$APP/PlugIns/StremioDownloadsWidget.appex"
+          codesign --force --sign "$IDENTITY" --timestamp --entitlements payload/entitlements_vpn.plist "$APP/PlugIns/StremioVPNExtension.appex"
+          codesign --force --sign "$IDENTITY" --timestamp --entitlements payload/entitlements_main.plist "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP" || true
+      - name: Package IPA
+        run: |
+          set -e
+          rm -f StremioDE-2.1.5-b32.ipa
+          (cd work && zip -qry ../StremioDE-2.1.5-b32.ipa Payload)
+          ls -l StremioDE-2.1.5-b32.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StremioDE-2.1.5-b32-ipa
+          path: StremioDE-2.1.5-b32.ipa

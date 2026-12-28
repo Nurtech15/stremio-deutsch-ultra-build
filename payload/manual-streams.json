@@ -1,0 +1,27 @@
+{
+  "tt21357150": [
+    {
+      "url": "https://s8-s251300.s1q2105.com/hls/TYzowO6AKxFoeMR6BB4bgAZQwW0LcRey/master.m3u8?token=f2477e5a9821ca566b1b39a6cf6c69fb-1797780087-5.199.173.130-ad6cba23fa6fae8ae1990a6c265cebcba89e026cfae28663dfd78d39f8991e05",
+      "name": "WebStreamrMBG\n🇩🇪\n720p",
+      "title": "🔗 Vidara from Filmpalast",
+      "behaviorHints": {
+        "bingeGroup": "webstreamr-mbg-filmpalast-vidara-de",
+        "notWebReady": true,
+        "proxyHeaders": {
+          "request": {
+            "Origin": "https://vidaraa.cc"
+          }
+        }
+      }
+    },
+    {
+      "url": "https://watch.gxplayer.xyz/m3u8/3/0e989f4a6aadbc87ee25f12ff7c44088/master.txt?s=1&id=38707&cache=1",
+      "name": "WebStreamrMBG\n🇩🇪\n720p",
+      "title": "kellerkino-doom1080.mp4\n🔗 StreamEmbed from MegaKino",
+      "behaviorHints": {
+        "bingeGroup": "webstreamr-mbg-megakino-streamembed-de",
+        "notWebReady": true
+      }
+    }
+  ]
+}
