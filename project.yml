@@ -28,6 +28,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.timluist.stremiode.vpn
         PRODUCT_NAME: StremioVPNExtension
         INFOPLIST_FILE: vpn/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: vpn/Bridging.h
         SWIFT_INCLUDE_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
         HEADER_SEARCH_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/build/wg"
