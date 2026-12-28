@@ -1,6 +1,5 @@
 import Foundation
 import NetworkExtension
-import WireGuardKit
 
 final class PacketTunnelProvider: NEPacketTunnelProvider {
     private lazy var adapter: WireGuardAdapter = {
