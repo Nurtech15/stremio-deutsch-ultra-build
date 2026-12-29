@@ -86,10 +86,16 @@ jobs:
       - name: Package IPA
         run: |
           set -e
-          rm -f StremioDE-2.1.5-b32.ipa
-          (cd work && zip -qry ../StremioDE-2.1.5-b32.ipa Payload)
-          ls -l StremioDE-2.1.5-b32.ipa
+          rm -f StremioDE-2.1.5-b33.ipa
+          rm -rf work/SwiftSupport
+          mkdir -p work/SwiftSupport/iphoneos
+          SWIFT_CORE=$(find "$(xcode-select -p)" -name libswiftCore.dylib 2>/dev/null | grep -i iphoneos | head -1)
+          echo "SWIFT_CORE=$SWIFT_CORE"
+          cp "$(dirname "$SWIFT_CORE")"/libswift*.dylib work/SwiftSupport/iphoneos/
+          ls work/SwiftSupport/iphoneos | head
+          (cd work && zip -qry ../StremioDE-2.1.5-b33.ipa Payload SwiftSupport)
+          ls -l StremioDE-2.1.5-b33.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: StremioDE-2.1.5-b32-ipa
-          path: StremioDE-2.1.5-b32.ipa
+          name: StremioDE-2.1.5-b33-ipa
+          path: StremioDE-2.1.5-b33.ipa
