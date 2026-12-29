@@ -17,22 +17,16 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: vpn
-        excludes:
-          - Info.plist
-      - path: WireGuardKit
-      - path: WireGuardKitC
+      - path: appex
       - path: WireGuardKitGo/dummy.c
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.timluist.stremiode.vpn
         PRODUCT_NAME: StremioVPNExtension
         INFOPLIST_FILE: vpn/Info.plist
-        SWIFT_OBJC_BRIDGING_HEADER: vpn/Bridging.h
-        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
         HEADER_SEARCH_PATHS: "$(SRCROOT)/WireGuardKitC $(SRCROOT)/WireGuardKitGo"
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/build/wg"
-        OTHER_LDFLAGS: "$(inherited) -lwg-go -framework NetworkExtension -framework Network -framework Foundation"
+        OTHER_LDFLAGS: "$(inherited) -lwg-go -framework NetworkExtension -framework Foundation"
         GENERATE_INFOPLIST_FILE: NO
   StremioVPNInject:
     type: library.dynamic

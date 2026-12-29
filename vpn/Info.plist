@@ -15,7 +15,7 @@
   <key>NSExtension</key>
   <dict>
     <key>NSExtensionPointIdentifier</key><string>com.apple.networkextension.packet-tunnel</string>
-    <key>NSExtensionPrincipalClass</key><string>$(PRODUCT_MODULE_NAME).PacketTunnelProvider</string>
+    <key>NSExtensionPrincipalClass</key><string>PacketTunnelProvider</string>
   </dict>
 </dict>
 </plist>
