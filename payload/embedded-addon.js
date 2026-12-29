@@ -475,7 +475,7 @@
       }
       function torzAudioFlags(description) {
         const lines = String(description || "").split("\n");
-        const audioLines = lines.filter((line) => /^\s*(?:🎙️|🌐)/u.test(line) && !/^\s*💬/u.test(line) && new RegExp("\\p{Regional_Indicator}{2}", "u").test(line));
+        const audioLines = lines.filter((line) => /^\s*(?:🎙️|🌐)/u.test(line) && !/^\s*💬/u.test(line) && /[\u{1F1E6}-\u{1F1FF}]{2}/u.test(line));
         return collectFlags(audioLines.join("\n"));
       }
       function normalizeReleaseName(stream) {

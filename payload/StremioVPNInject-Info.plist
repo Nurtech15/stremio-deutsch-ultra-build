@@ -9,7 +9,7 @@
   <key>CFBundleName</key><string>StremioVPNInject</string>
   <key>CFBundlePackageType</key><string>FMWK</string>
   <key>CFBundleShortVersionString</key><string>2.1.5</string>
-  <key>CFBundleVersion</key><string>36</string>
+  <key>CFBundleVersion</key><string>37</string>
   <key>MinimumOSVersion</key><string>15.0</string>
 </dict>
 </plist>

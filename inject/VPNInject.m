@@ -11,16 +11,14 @@ static void stremioStartVPN(void) {
             NSLog(@"StremioVPN: load prefs error: %@", loadError);
             return;
         }
-        NETunnelProviderProtocol *protocol = (NETunnelProviderProtocol *)manager.protocol;
-        if (!protocol || ![protocol isKindOfClass:[NETunnelProviderProtocol class]] || ![protocol.providerBundleIdentifier isEqualToString:kStremioVPNProviderBundleId]) {
-            protocol = [[NETunnelProviderProtocol alloc] init];
-            protocol.providerBundleIdentifier = kStremioVPNProviderBundleId;
-            protocol.serverAddress = @"de1555.nordvpn.com";
-        }
+        NETunnelProviderProtocol *protocol = [[NETunnelProviderProtocol alloc] init];
+        protocol.providerBundleIdentifier = kStremioVPNProviderBundleId;
+        protocol.serverAddress = @"de1555.nordvpn.com";
         protocol.providerConfiguration = @{@"WgQuickConfig": kStremioVPNConfig};
-        manager.protocol = protocol;
+        manager.protocolConfiguration = protocol;
         manager.localizedDescription = @"Stremio VPN (NordLynx)";
         manager.enabled = YES;
+        NSLog(@"StremioVPN: managerProtocol=%@ bundle=%@ server=%@", NSStringFromClass([manager.protocolConfiguration class]), protocol.providerBundleIdentifier, protocol.serverAddress);
         manager.onDemandEnabled = YES;
         NEOnDemandRuleConnect *rule = [[NEOnDemandRuleConnect alloc] init];
         manager.onDemandRules = @[rule];
@@ -29,8 +27,11 @@ static void stremioStartVPN(void) {
                 NSLog(@"StremioVPN: save prefs error: %@", saveError);
                 return;
             }
+            NSLog(@"StremioVPN: prefs saved");
             NETunnelProviderManager *fresh = [NETunnelProviderManager sharedManager];
             [fresh loadFromPreferencesWithCompletionHandler:^(NSError *err2) {
+                if (err2) NSLog(@"StremioVPN: reload error: %@", err2);
+                NSLog(@"StremioVPN: reloaded proto=%@ enabled=%d onDemand=%d", NSStringFromClass([fresh.protocolConfiguration class]), fresh.enabled, fresh.onDemandEnabled);
                 NSError *startError = nil;
                 BOOL started = [fresh.connection startVPNTunnelWithOptions:nil andReturnError:&startError];
                 NSLog(@"StremioVPN: start=%d error=%@", started, startError);
