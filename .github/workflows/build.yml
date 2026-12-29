@@ -55,10 +55,10 @@ jobs:
       - name: Package IPA
         run: |
           set -e
-          rm -f StremioDE-2.1.5-b38.ipa
-          (cd work && zip -qry ../StremioDE-2.1.5-b38.ipa Payload)
-          ls -l StremioDE-2.1.5-b38.ipa
+          rm -f StremioDE-2.1.5-b39.ipa
+          (cd work && zip -qry ../StremioDE-2.1.5-b39.ipa Payload)
+          ls -l StremioDE-2.1.5-b39.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: StremioDE-2.1.5-b38-ipa
-          path: StremioDE-2.1.5-b38.ipa
+          name: StremioDE-2.1.5-b39-ipa
+          path: StremioDE-2.1.5-b39.ipa

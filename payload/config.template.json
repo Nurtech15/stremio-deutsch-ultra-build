@@ -53,26 +53,6 @@
         "https://stremthru.13377001.xyz/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicmQiLCJ0IjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSJ9XSwiY2FjaGVkIjp0cnVlfQ==/manifest.json",
         "https://stremthru.stremio.ru/stremio/torz/eyJpbmRleGVycyI6bnVsbCwic3RvcmVzIjpbeyJjIjoicmQiLCJ0IjoiWlFHTlZGT1ZNRkVYNDdGNTVVUTROVEY3UVFRNUJTSFJDN04yTk9YREdLUkhIRExKQVU0QSJ9XSwiY2FjaGVkIjp0cnVlfQ==/manifest.json"
       ]
-    },
-    {
-      "id": "webstreamr",
-      "name": "WebStreamr (DE Web-Fallback)",
-      "shortName": "WebStreamr",
-      "kind": "http",
-      "fallbackOnly": true,
-      "languageFiltered": true,
-      "allowedResolutions": [
-        "4k",
-        "1080p",
-        "720p",
-        "sd",
-        "unknown"
-      ],
-      "timeoutMs": 17000,
-      "attemptTimeoutMs": 15000,
-      "retries": 1,
-      "enabled": true,
-      "manifestUrl": "https://87d6a6ef6b58-webstreamrmbg.baby-beamup.club/%7B%22de%22%3A%22on%22%7D/manifest.json"
     }
   ],
   "filter": {
@@ -86,7 +66,7 @@
     "perUpstreamTimeoutMs": 18000,
     "webFallbackBelowRd": {
       "movie": 0,
-      "series": 4
+      "series": 0
     },
     "camResolutions": [
       "720p",

@@ -2001,18 +2001,15 @@ ${quality}`,
       function buildManifest() {
         const catalogsFile = loadCatalogs();
         const manifestCatalogs = catalogsFile.catalogs.map(({ items, ...catalog }) => catalog);
-        const catalogs = [
-          { type: "other", id: "vpn", name: "\u{1F512} NordLynx VPN" },
-          ...manifestCatalogs
-        ];
+        const catalogs = IOS_EMBEDDED ? manifestCatalogs : [{ type: "other", id: "vpn", name: "\u{1F512} NordLynx VPN" }, ...manifestCatalogs];
         return {
           id: ADDON_ID,
           version: VERSION,
-          name: "Deutsch Ultra 4K \xB7 NordLynx",
-          description: "\u{1F1E9}\u{1F1EA} Nur deutscher Ton \xB7 \u26A1 Torrents nur \xFCber Real-Debrid \xB7 \u{1F512} echter NordLynx-WireGuard-Tunnel mit Auto-Connect (ohne NordVPN-App). Aggregiert Torrentio (28 Tracker), MediaFusion, Comet und StremThru Torz, verwirft jeden Stream ohne belegte deutsche Audiospur, priorisiert 4K UHD / Dolby Vision / HDR / BluRay-REMUX / Atmos und validiert jeden RD-Stream. F\xFCr Filme & Serien ohne bzw. mit wenigen deutschen RD-Streams: dynamische deutsche Web-Quellen (Filmpalast FireStream/Vidara/VOE/Vidsonic, KinoGer Fsst/VOE/Dood, Einschalten, MegaKino, SerienStream \u2013 inkl. ganzer Staffeln wie Stranger Things, Dexter & Henry Danger) + WebStreamr. Inklusive 4K-UHD-, Dolby-Vision- und BluRay/Atmos-Katalogen.",
+          name: IOS_EMBEDDED ? "Deutsch Ultra 4K" : "Deutsch Ultra 4K \xB7 NordLynx",
+          description: IOS_EMBEDDED ? "\u{1F1E9}\u{1F1EA} Nur deutscher Ton \xB7 \u26A1 Torrents nur \xFCber Real-Debrid \xB7 4K UHD / Dolby Vision / HDR / BluRay-REMUX / Atmos zuerst, 1080p als Fallback. Aggregiert Torrentio, TorrentsDB, MediaFusion, Comet und StremThru Torz, verwirft jeden Stream ohne belegte deutsche Audiospur und priorisiert die besten deutschen Real-Debrid-Quellen. Inklusive 4K-UHD-, Dolby-Vision- und BluRay/Atmos-Katalogen." : "\u{1F1E9}\u{1F1EA} Nur deutscher Ton \xB7 \u26A1 Torrents nur \xFCber Real-Debrid \xB7 \u{1F512} echter NordLynx-WireGuard-Tunnel mit Auto-Connect (ohne NordVPN-App). Aggregiert Torrentio (28 Tracker), MediaFusion, Comet und StremThru Torz, verwirft jeden Stream ohne belegte deutsche Audiospur, priorisiert 4K UHD / Dolby Vision / HDR / BluRay-REMUX / Atmos und validiert jeden RD-Stream. F\xFCr Filme & Serien ohne bzw. mit wenigen deutschen RD-Streams: dynamische deutsche Web-Quellen (Filmpalast FireStream/Vidara/VOE/Vidsonic, KinoGer Fsst/VOE/Dood, Einschalten, MegaKino, SerienStream \u2013 inkl. ganzer Staffeln wie Stranger Things, Dexter & Henry Danger) + WebStreamr. Inklusive 4K-UHD-, Dolby-Vision- und BluRay/Atmos-Katalogen.",
           logo: `${baseUrl()}/logo.svg`,
-          background: `${baseUrl()}/vpn-bg.svg`,
-          types: ["movie", "series", "other"],
+          background: `${baseUrl()}/${IOS_EMBEDDED ? "bg.svg" : "vpn-bg.svg"}`,
+          types: IOS_EMBEDDED ? ["movie", "series"] : ["movie", "series", "other"],
           resources: ["stream", "catalog", "meta"],
           catalogs,
           behaviorHints: { configurable: true, configurationRequired: false }
@@ -2968,7 +2965,76 @@ ${quality}`,
 <text x="70" y="640" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="56" fill="#ffffff" opacity="0.92">NORDLYNX <tspan fill="#60a5fa">WIREGUARD</tspan></text>
 </svg>`;
       }
+      function iosBg() {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050b16"/><stop offset="0.5" stop-color="#0c1a33"/><stop offset="1" stop-color="#111827"/></linearGradient><radialGradient id="r" cx="72%" cy="28%" r="50%"><stop offset="0" stop-color="#2563eb" stop-opacity="0.55"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></radialGradient></defs>
+<rect width="1280" height="720" fill="url(#b)"/><rect width="1280" height="720" fill="url(#r)"/>
+<g opacity="0.14" stroke="#60a5fa" stroke-width="1"><path d="M0 120h1280M0 240h1280M0 360h1280M0 480h1280M0 600h1280"/><path d="M160 0v720M320 0v720M480 0v720M640 0v720M800 0v720M960 0v720M1120 0v720"/></g>
+<text x="70" y="640" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="56" fill="#ffffff" opacity="0.92">DEUTSCH <tspan fill="#60a5fa">ULTRA 4K</tspan></text>
+</svg>`;
+      }
+      function iosConfigurePage() {
+        return `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deutsch Ultra 4K \xB7 Add-on</title>
+<style>
+:root{color-scheme:dark;--bg:#070d18;--card:#0e1728;--line:#1e2c44;--txt:#e5edf9;--muted:#8ea3c2;--blue:#3b82f6;--green:#22c55e;--red:#ef4444;--yellow:#facc15}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(1200px 600px at 85% -10%,#143366 0,transparent 60%),linear-gradient(160deg,#050a13,#0a1424 55%,#0b1220);color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 22px 70px}
+header{display:flex;align-items:center;gap:18px;margin-bottom:26px}.flag{font-size:44px;filter:drop-shadow(0 4px 14px #0008)}h1{font-size:30px;margin:0;letter-spacing:-0.5px}h1 span{color:#60a5fa}.sub{color:var(--muted);margin-top:3px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(17,29,49,.94),rgba(10,19,34,.94));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0006}
+.card h2{margin:0 0 16px;font-size:17px;letter-spacing:.4px;display:flex;align-items:center;gap:9px;text-transform:uppercase;color:#b9cbe6}
+.status{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:#081120;border:1px solid #1c2d49;margin-bottom:18px}.dot{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 6px #22c55e22;flex:0 0 auto}.dot.on{background:var(--green);box-shadow:0 0 0 6px #22c55e22,0 0 24px #22c55e88}.dot.off{background:var(--red);box-shadow:0 0 0 6px #ef444422,0 0 24px #ef444488}.status .big{font-size:21px;font-weight:800}.status .small{color:var(--muted);font-size:13px;margin-top:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #142238;font-size:14px}.row:last-child{border-bottom:0}.row .l{color:var(--muted)}.row .r{font-weight:700;text-align:right}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:14px}.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;color:#fff;background:#16243b;border:1px solid #263a59}button:hover{filter:brightness(1.18)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#0f233d;border:1px solid #1d3b63;color:#93c5fd}.pill.ok{background:#0d2b1b;border-color:#166534;color:#86efac}.pill.bad{background:#2b0f12;border-color:#7f1d1d;color:#fca5a5}
+code{background:#081120;border:1px solid #1b2c45;border-radius:8px;padding:2px 7px;font-size:12px;word-break:break-all}a{color:#7dd3fc}.footer{margin-top:24px;color:#6f85a3;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style></head><body><div class="wrap">
+<header><div class="flag">\u{1F1E9}\u{1F1EA}</div><div><h1>Deutsch Ultra 4K <span>\xB7 Add-on</span></h1><div class="sub">Nur deutscher Ton \xB7 nur Real-Debrid \xB7 4K UHD / DV / HDR / BluRay-REMUX zuerst, 1080p als Fallback</div></div></header>
+<div class="grid">
+  <div class="card">
+    <h2>\u26A1 Real-Debrid</h2>
+    <div class="status"><div id="dot" class="dot off"></div><div><div id="state" class="big">Pr\xFCfe Status\u2026</div><div id="stateSub" class="small">Status wird geladen</div></div></div>
+    <div class="row"><span class="l">Konto</span><span class="r" id="rdUser">\u2013</span></div>
+    <div class="row"><span class="l">Status</span><span class="r" id="rdStatus">\u2013</span></div>
+    <div class="row"><span class="l">G\xFCltig bis</span><span class="r" id="rdExp">\u2013</span></div>
+    <div class="row"><span class="l">Modus</span><span class="r" id="rdMode">RD+ cached \xB7 nur Real-Debrid</span></div>
+    <div class="note">Alle Streams kommen direkt \xFCber Real-Debrid (kein P2P, keine Web-Fallbacks).</div>
+  </div>
+  <div class="card">
+    <h2>\u{1F9E9} Add-on</h2>
+    <div class="row"><span class="l">Quellen</span><span class="r" id="upstreams">\u2013</span></div>
+    <div class="row"><span class="l">Filter</span><span class="r">Nur deutscher Ton \xB7 4K UHD / 1080p \xB7 DV/HDR bevorzugt</span></div>
+    <div class="row"><span class="l">Cache</span><span class="r" id="cacheInfo">\u2013</span></div>
+    <div class="row"><span class="l">Letzter Stream-Abruf</span><span class="r" id="lastReq">\u2013</span></div>
+    <div class="note">Manifest: <code>${baseUrl()}/manifest.json</code><br>In Stremio: <b>Add-ons \u2192 Deutsch Ultra 4K</b>.</div>
+    <div class="btn-row"><button onclick="window.location.href='stremio://'">\u25B6 Stremio \xF6ffnen</button></div>
+  </div>
+</div>
+<div class="footer"><span>Deutsch Ultra 4K Add-on v${VERSION}</span><span id="clock"></span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function fmtAge(s){if(s==null)return '\u2013';if(s<60)return 'vor '+s+' s';if(s<3600)return 'vor '+Math.round(s/60)+' Min.';return 'vor '+Math.round(s/3600)+' Std.'}
+async function refresh(){try{const r=await fetch('/api/status',{cache:'no-store'});const d=await r.json();render(d);}catch(e){$('dot').className='dot off';$('state').textContent='Add-on nicht erreichbar';$('stateSub').textContent=String(e);}$('clock').textContent='Aktualisiert '+new Date().toLocaleTimeString('de-DE');}
+function render(d){
+  const rd=d.realDebrid||{};
+  $('dot').className='dot '+(rd.ok?'on':'off');
+  $('state').textContent=rd.ok?'Add-on bereit':'Real-Debrid nicht erreichbar';
+  $('stateSub').textContent='Add-on v'+d.version+' \xB7 '+(d.stats&&d.stats.requests||0)+' Anfragen \xB7 '+(d.cacheEntries??0)+' Cache-Eintr\xE4ge';
+  $('rdUser').textContent=rd.username?rd.username+' \xB7 '+(rd.type||''):'\u2013';
+  $('rdStatus').innerHTML=rd.ok?'<span class="pill ok">Premium aktiv</span>':'<span class="pill bad">Fehler</span>';
+  $('rdExp').textContent=rd.expiration?new Date(rd.expiration).toLocaleDateString('de-DE',{dateStyle:'long'}):'\u2013';
+  $('upstreams').textContent=(d.upstreams||[]).map(u=>u.name||u.id).join(' + ')||'\u2013';
+  $('cacheInfo').textContent=(d.cacheEntries??'\u2013')+' Eintr\xE4ge \xB7 '+((d.stats&&d.stats.filteredStreams)||0)+' Streams gefiltert';
+  const lr=d.stats&&d.stats.lastRequest; $('lastReq').textContent=lr?(lr.type+'/'+lr.id+' \u2192 '+lr.returned+' Streams \xB7 '+lr.totalMs+' ms \xB7 '+new Date(lr.at).toLocaleTimeString('de-DE')):'\u2013';
+}
+refresh(); setInterval(refresh,5000);
+</script></body></html>`;
+      }
       function configurePage() {
+        if (IOS_EMBEDDED) return iosConfigurePage();
         return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deutsch Ultra 4K \xB7 NordLynx VPN Center</title>
@@ -3140,21 +3206,24 @@ refresh(); setInterval(refresh,5000);
       }
       async function combinedStatus() {
         const rd = await validateRealDebrid();
-        return {
+        const base = {
           ok: true,
           addon: ADDON_ID,
           version: VERSION,
           uptimeSeconds: Math.round(process.uptime()),
-          vpn: readVpnStatus(),
-          activeServer: readActiveServer(),
           realDebrid: rd,
           stats,
           validation: validationStats,
-          upstreams: config.upstreams.map((u) => ({ id: u.id, name: u.name, shortName: u.shortName, enabled: u.enabled !== false })),
+          upstreams: config.upstreams.filter((u) => u.enabled !== false).map((u) => ({ id: u.id, name: u.name, shortName: u.shortName, enabled: true })),
           filter: { requireGermanAudio: true, requireRealDebrid: true, allowedResolutions: config.filter?.allowedResolutions || ["4k", "1080p"], maxResults: config.filter?.maxResults || 60 },
           cacheEntries: cache.size,
           manifestUrl: `${baseUrl()}/manifest.json`
         };
+        if (!IOS_EMBEDDED) {
+          base.vpn = readVpnStatus();
+          base.activeServer = readActiveServer();
+        }
+        return base;
       }
       var server = http.createServer((req, res) => {
         const hostHeader = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
@@ -3186,6 +3255,7 @@ refresh(); setInterval(refresh,5000);
         try {
           if (pathname === "/" || pathname === "/configure") return sendText(res, 200, configurePage(), "text/html; charset=utf-8");
           if (pathname === "/logo.svg") return sendText(res, 200, logo(), "image/svg+xml; charset=utf-8");
+          if (pathname === "/bg.svg") return sendText(res, 200, iosBg(), "image/svg+xml; charset=utf-8");
           if (pathname === "/vpn-poster.svg") return sendText(res, 200, vpnPoster(), "image/svg+xml; charset=utf-8");
           if (pathname === "/vpn-bg.svg" || pathname === "/vpn-logo.svg") return sendText(res, 200, vpnBg(), "image/svg+xml; charset=utf-8");
           if (pathname === "/manifest.json") return sendJson(res, 200, buildManifest());
@@ -3225,15 +3295,16 @@ refresh(); setInterval(refresh,5000);
           if (streamMatch) {
             const [, type, id] = streamMatch;
             if (!/^tt\d+/.test(id)) return sendJson(res, 200, { streams: [] });
-            const vpn = await ensureVpnReady();
+            const vpn = IOS_EMBEDDED ? null : await ensureVpnReady();
             const sourceParam = url.searchParams.get("sources");
             const sourceFilter = sourceParam ? new Set(sourceParam.split(",").map((s) => s.trim()).filter(Boolean)) : null;
             const result = await getStreams(type, id, sourceFilter);
             const vpnReady = !!(vpn && vpn.connected);
-            const line = `[${(/* @__PURE__ */ new Date()).toISOString()}] ${type}/${id}: ${result.streams.length} ${result.diagnostics.usedFallback ? result.diagnostics.directDynamic ? "DE-WEB-DIRECT" : result.diagnostics.fallbackMerged ? "DE-RD+WEB" : "DE-WEB-FALLBACK" : "DE-RD"} streams in ${result.diagnostics.totalMs}ms vpn=${vpnReady ? "ON" : "OFF"} ${result.cached ? "(cache)" : JSON.stringify({ upstreams: Object.fromEntries(Object.entries(result.diagnostics.upstreams).map(([k, v]) => [k, `${v.raw}->${v.kept}${v.error ? " ERR:" + v.error : ""}`])), validation: result.diagnostics.validation, fallback: result.diagnostics.usedFallback, merged: result.diagnostics.fallbackMerged || void 0, direct: result.diagnostics.directDynamic || void 0 })}`;
-            writeAddonLog(line.replace(/^\[[^\]]+\]\s*/, ""));
-            console.log(line);
-            return sendJson(res, 200, { streams: result.streams }, { "X-NordLynx-Connected": String(vpnReady) });
+            const modeLabel = result.diagnostics.usedFallback ? result.diagnostics.directDynamic ? "DE-WEB-DIRECT" : result.diagnostics.fallbackMerged ? "DE-RD+WEB" : "DE-WEB-FALLBACK" : "DE-RD";
+            const baseLine = `[${(/* @__PURE__ */ new Date()).toISOString()}] ${type}/${id}: ${result.streams.length} ${modeLabel} streams in ${result.diagnostics.totalMs}ms${IOS_EMBEDDED ? "" : ` vpn=${vpnReady ? "ON" : "OFF"}`} ${result.cached ? "(cache)" : JSON.stringify({ upstreams: Object.fromEntries(Object.entries(result.diagnostics.upstreams).map(([k, v]) => [k, `${v.raw}->${v.kept}${v.error ? " ERR:" + v.error : ""}`])), validation: result.diagnostics.validation, fallback: result.diagnostics.usedFallback, merged: result.diagnostics.fallbackMerged || void 0, direct: result.diagnostics.directDynamic || void 0 })}`;
+            writeAddonLog(baseLine.replace(/^\[[^\]]+\]\s*/, ""));
+            console.log(baseLine);
+            return sendJson(res, 200, { streams: result.streams }, IOS_EMBEDDED ? {} : { "X-NordLynx-Connected": String(vpnReady) });
           }
           const metaMatch = pathname.match(/^\/meta\/(movie|series|other)\/(.+)\.json$/);
           if (metaMatch) {
