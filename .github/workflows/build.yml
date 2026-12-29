@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.22.x'
+      - name: Show Xcode versions
+        run: ls -d /Applications/Xcode* || true; xcodebuild -version
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Build libwg-go.a for ios arm64
