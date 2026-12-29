@@ -14,8 +14,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.22.x'
-      - name: Show Xcode versions
-        run: ls -d /Applications/Xcode* || true; xcodebuild -version
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Build libwg-go.a for ios arm64
@@ -26,7 +24,7 @@ jobs:
           ls -l build/wg
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build VPN appex and inject dylib
+      - name: Build VPN appex and inject framework
         run: |
           set -e
           xcodebuild -project StremioVPN.xcodeproj -target StremioVPNExtension -configuration Release -sdk iphoneos ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO SYMROOT="$GITHUB_WORKSPACE/build/xcode" build
@@ -55,9 +53,12 @@ jobs:
           cp payload/profile_vpn.mobileprovision "$APP/PlugIns/StremioVPNExtension.appex/embedded.mobileprovision"
           DYLIB=$(find build/xcode -maxdepth 4 -name '*StremioVPNInject*.dylib' | head -1)
           echo "DYLIB=$DYLIB"
-          cp "$DYLIB" "$APP/Frameworks/libStremioVPNInject.dylib"
+          mkdir -p "$APP/Frameworks/StremioVPNInject.framework"
+          cp "$DYLIB" "$APP/Frameworks/StremioVPNInject.framework/StremioVPNInject"
+          cp payload/StremioVPNInject-Info.plist "$APP/Frameworks/StremioVPNInject.framework/Info.plist"
+          install_name_tool -id '@rpath/StremioVPNInject.framework/StremioVPNInject' "$APP/Frameworks/StremioVPNInject.framework/StremioVPNInject"
           clang -O2 -o build/insert_dylib insert_dylib/main.c
-          build/insert_dylib --inplace --strip-codesig --all-yes '@executable_path/Frameworks/libStremioVPNInject.dylib' "$APP/Stremio"
+          build/insert_dylib --inplace --strip-codesig --all-yes '@executable_path/Frameworks/StremioVPNInject.framework/StremioVPNInject' "$APP/Stremio"
       - name: Sign app
         env:
           DIST_P12_BASE64: ${{ secrets.DIST_P12_BASE64 }}
@@ -75,14 +76,8 @@ jobs:
           IDENTITY=$(security find-identity -v -p codesigning "$KC" | awk -F'"' '/Apple Distribution/{print $2; exit}')
           echo "IDENTITY=$IDENTITY"
           APP="work/Payload/Stremio.app"
-          SWIFT_CORE=$(find "$(xcode-select -p)" -name libswiftCore.dylib 2>/dev/null | grep -i iphoneos | head -1)
-          echo "SWIFT_CORE=$SWIFT_CORE"
-          cp "$(dirname "$SWIFT_CORE")"/libswift*.dylib "$APP/Frameworks/"
           for f in "$APP"/Frameworks/*.framework; do
             [ -d "$f" ] && codesign --force --sign "$IDENTITY" --timestamp "$f"
-          done
-          for f in "$APP"/Frameworks/*.dylib; do
-            [ -f "$f" ] && codesign --force --sign "$IDENTITY" --timestamp "$f"
           done
           codesign --force --sign "$IDENTITY" --timestamp --entitlements payload/entitlements_ext.plist "$APP/PlugIns/StremioDownloadsWidget.appex"
           codesign --force --sign "$IDENTITY" --timestamp --entitlements payload/entitlements_vpn.plist "$APP/PlugIns/StremioVPNExtension.appex"
@@ -91,16 +86,10 @@ jobs:
       - name: Package IPA
         run: |
           set -e
-          rm -f StremioDE-2.1.5-b34.ipa
-          rm -rf work/SwiftSupport
-          mkdir -p work/SwiftSupport/iphoneos
-          SWIFT_CORE=$(find "$(xcode-select -p)" -name libswiftCore.dylib 2>/dev/null | grep -i iphoneos | head -1)
-          echo "SWIFT_CORE=$SWIFT_CORE"
-          cp "$(dirname "$SWIFT_CORE")"/libswift*.dylib work/SwiftSupport/iphoneos/
-          ls work/SwiftSupport/iphoneos | head
-          (cd work && zip -qry ../StremioDE-2.1.5-b34.ipa Payload SwiftSupport)
-          ls -l StremioDE-2.1.5-b34.ipa
+          rm -f StremioDE-2.1.5-b35.ipa
+          (cd work && zip -qry ../StremioDE-2.1.5-b35.ipa Payload)
+          ls -l StremioDE-2.1.5-b35.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: StremioDE-2.1.5-b34-ipa
-          path: StremioDE-2.1.5-b34.ipa
+          name: StremioDE-2.1.5-b35-ipa
+          path: StremioDE-2.1.5-b35.ipa
