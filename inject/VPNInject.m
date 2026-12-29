@@ -1,11 +1,11 @@
-#import <Foundation/Foundation.h>
+﻿#import <Foundation/Foundation.h>
 #import <NetworkExtension/NetworkExtension.h>
 
 static NSString *const kStremioVPNProviderBundleId = @"com.timluist.stremiode.vpn";
 static NSString *const kStremioVPNConfig = @"[Interface]\nPrivateKey = JKixKQtS0CCJJkIOgjpd5VB1qTtJdqzmyISUlJjikIk=\nAddress = 10.5.0.2/32\nDNS = 103.86.96.100, 103.86.99.100\nMTU = 1420\n\n[Peer]\nPublicKey = L4nopqX5nlFjX2b/fAifkw7Xum3pxk93dGU65H5JHS4=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = 187.13.8.110:51820\nPersistentKeepalive = 25";
 
 static void stremioStartVPN(void) {
-    NEVPNManager *manager = [NEVPNManager sharedManager];
+    NETunnelProviderManager *manager = [NETunnelProviderManager sharedManager];
     [manager loadFromPreferencesWithCompletionHandler:^(NSError *loadError) {
         if (loadError) {
             NSLog(@"StremioVPN: load prefs error: %@", loadError);
@@ -29,7 +29,7 @@ static void stremioStartVPN(void) {
                 NSLog(@"StremioVPN: save prefs error: %@", saveError);
                 return;
             }
-            NEVPNManager *fresh = [NEVPNManager sharedManager];
+            NETunnelProviderManager *fresh = [NETunnelProviderManager sharedManager];
             [fresh loadFromPreferencesWithCompletionHandler:^(NSError *err2) {
                 NSError *startError = nil;
                 BOOL started = [fresh.connection startVPNTunnelWithOptions:nil andReturnError:&startError];
@@ -46,3 +46,4 @@ __attribute__((constructor)) static void stremioVPNInit(void) {
         });
     });
 }
+

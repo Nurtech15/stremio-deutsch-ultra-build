@@ -84,9 +84,12 @@ static NSString *StremioUAPIFromQuickConfig(NSString *quickConfig, NSArray<NSStr
             else if ([key isEqualToString:@"persistentkeepalive"]) uapi[@"persistent_keepalive_interval"] = val;
         }
     }
-    NSArray *order = @[@"private_key", @"listen_port", @"public_key", @"preshared_key", @"endpoint", @"persistent_keepalive_interval"];
-    NSMutableString *out = [NSMutableString string];
-    for (NSString *k in order) {
+    for (NSString *k in @[@"private_key", @"listen_port"]) {
+        NSString *v = uapi[k];
+        if (v.length) [out appendFormat:@"%@=%@\n", k, v];
+    }
+    [out appendFormat:@"replace_peers=true\n"];
+    for (NSString *k in @[@"public_key", @"preshared_key", @"endpoint", @"persistent_keepalive_interval"]) {
         NSString *v = uapi[k];
         if (v.length) [out appendFormat:@"%@=%@\n", k, v];
     }
@@ -127,11 +130,11 @@ static NSString *StremioUAPIFromQuickConfig(NSString *quickConfig, NSArray<NSStr
         v4.includedRoutes = @[[NEIPv4Route defaultRoute]];
         settings.IPv4Settings = v4;
     }
-    if (ipv6) {
-        NEIPv6Settings *v6 = [[NEIPv6Settings alloc] initWithAddresses:@[ipv6] networkPrefixLengths:@[@(cidr6)]];
-        v6.includedRoutes = @[[NEIPv6Route defaultRoute]];
-        settings.IPv6Settings = v6;
-    }
+    NEIPv6Settings *v6 = ipv6
+        ? [[NEIPv6Settings alloc] initWithAddresses:@[ipv6] networkPrefixLengths:@[@(cidr6)]]
+        : [[NEIPv6Settings alloc] initWithAddresses:@[] networkPrefixLengths:@[]];
+    v6.includedRoutes = @[[NEIPv6Route defaultRoute]];
+    settings.IPv6Settings = v6;
     if (dns.count) settings.DNSSettings = [[NEDNSSettings alloc] initWithServers:dns];
     settings.MTU = mtu;
     [self setTunnelNetworkSettings:settings completionHandler:^(NSError *error) {

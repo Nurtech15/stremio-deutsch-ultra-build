@@ -14,6 +14,241 @@
     }
   };
 
+  // addon/ios-fetch.js
+  var require_ios_fetch = __commonJS({
+    "addon/ios-fetch.js"(exports, module) {
+      "use strict";
+      var http = __require("node:http");
+      var https = __require("node:https");
+      var zlib = __require("node:zlib");
+      var { Readable } = __require("node:stream");
+      var LiteHeaders = class {
+        constructor(raw) {
+          this._map = /* @__PURE__ */ new Map();
+          for (const [k, v] of Object.entries(raw || {})) {
+            if (v === void 0 || v === null) continue;
+            this._map.set(String(k).toLowerCase(), v);
+          }
+        }
+        get(name) {
+          const v = this._map.get(String(name).toLowerCase());
+          if (v === void 0) return null;
+          return Array.isArray(v) ? v.join(", ") : String(v);
+        }
+        has(name) {
+          return this._map.has(String(name).toLowerCase());
+        }
+        getSetCookie() {
+          const v = this._map.get("set-cookie");
+          if (!v) return [];
+          return Array.isArray(v) ? v.slice() : [String(v)];
+        }
+        forEach(fn) {
+          for (const [k, v] of this._map) fn(v, k, this);
+        }
+        entries() {
+          return this._map.entries();
+        }
+      };
+      var LiteResponse = class {
+        constructor(status, statusText, headers, rawNodeStream, url) {
+          this.status = status;
+          this.statusText = statusText || "";
+          this.ok = status >= 200 && status < 300;
+          this.headers = new LiteHeaders(headers);
+          this._rawNodeStream = rawNodeStream || null;
+          this._webStream = null;
+          this.url = url || "";
+          this.redirected = false;
+          this._consumed = null;
+        }
+        // Create the Web stream lazily: Readable.toWeb() puts the Node stream into
+        // flowing mode and would drain it before json()/text() can read it.
+        get body() {
+          if (!this._rawNodeStream) return null;
+          if (!this._webStream) this._webStream = Readable.toWeb(this._rawNodeStream);
+          return this._webStream;
+        }
+        async _consume() {
+          if (this._consumed) return this._consumed;
+          this._consumed = new Promise((resolve, reject) => {
+            const chunks = [];
+            const collect = (src) => {
+              src.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+              src.on("end", () => resolve(Buffer.concat(chunks)));
+              src.on("error", reject);
+            };
+            if (this._webStream && !this._rawNodeStream) {
+              (async () => {
+                try {
+                  const reader = this._webStream.getReader();
+                  for (; ; ) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(Buffer.from(value));
+                  }
+                  resolve(Buffer.concat(chunks));
+                } catch (e) {
+                  reject(e);
+                }
+              })();
+              return;
+            }
+            if (!this._rawNodeStream) {
+              resolve(Buffer.alloc(0));
+              return;
+            }
+            if (this._webStream) {
+              (async () => {
+                try {
+                  const reader = this._webStream.getReader();
+                  for (; ; ) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(Buffer.from(value));
+                  }
+                  resolve(Buffer.concat(chunks));
+                } catch (e) {
+                  reject(e);
+                }
+              })();
+              return;
+            }
+            collect(this._rawNodeStream);
+          });
+          return this._consumed;
+        }
+        async arrayBuffer() {
+          const buf = await this._consume();
+          return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+        }
+        async text() {
+          return (await this._consume()).toString("utf8");
+        }
+        async json() {
+          return JSON.parse(await this.text());
+        }
+      };
+      function normalizeHeaders(input) {
+        const out = {};
+        if (!input) return out;
+        if (typeof input.entries === "function") {
+          for (const [k, v] of input.entries()) out[String(k)] = String(v);
+        } else if (Array.isArray(input)) {
+          for (const [k, v] of input) out[String(k)] = String(v);
+        } else {
+          for (const [k, v] of Object.entries(input)) if (v !== void 0 && v !== null) out[k] = String(v);
+        }
+        return out;
+      }
+      function decodeStream(res) {
+        const enc = String(res.headers["content-encoding"] || "").toLowerCase();
+        if (enc === "gzip" || enc === "x-gzip") return res.pipe(zlib.createGunzip());
+        if (enc === "deflate") return res.pipe(zlib.createInflate());
+        if (enc === "br" && zlib.createBrotliDecompress) return res.pipe(zlib.createBrotliDecompress());
+        return res;
+      }
+      function makeAbortError(signal) {
+        const reason = signal && signal.reason;
+        if (reason instanceof Error) return reason;
+        const err = new Error("This operation was aborted");
+        err.name = "AbortError";
+        return err;
+      }
+      function requestOnce(url, options) {
+        return new Promise((resolve, reject) => {
+          let parsed;
+          try {
+            parsed = new URL(url);
+          } catch (e) {
+            reject(new TypeError(`Invalid URL: ${url}`));
+            return;
+          }
+          const isHttps = parsed.protocol === "https:";
+          const mod = isHttps ? https : http;
+          const headers = normalizeHeaders(options.headers);
+          const lower = new Set(Object.keys(headers).map((k) => k.toLowerCase()));
+          if (!lower.has("accept-encoding")) headers["Accept-Encoding"] = "gzip, deflate, br";
+          if (!lower.has("accept")) headers.Accept = "*/*";
+          if (!lower.has("user-agent")) headers["User-Agent"] = "DeutschUltra-iOS/1.5";
+          const signal = options.signal;
+          let body = options.body;
+          let bodyBuf = null;
+          if (body !== void 0 && body !== null) {
+            if (typeof body === "string") bodyBuf = Buffer.from(body, "utf8");
+            else if (Buffer.isBuffer(body)) bodyBuf = body;
+            else if (body instanceof Uint8Array) bodyBuf = Buffer.from(body);
+            else bodyBuf = Buffer.from(String(body), "utf8");
+            if (!lower.has("content-length")) headers["Content-Length"] = String(bodyBuf.length);
+          }
+          const req = mod.request({
+            protocol: parsed.protocol,
+            hostname: parsed.hostname,
+            port: parsed.port || (isHttps ? 443 : 80),
+            path: parsed.pathname + parsed.search,
+            method: (options.method || "GET").toUpperCase(),
+            headers
+          }, (res) => resolve({ res, parsed }));
+          const onAbort = () => {
+            try {
+              req.destroy(makeAbortError(signal));
+            } catch {
+            }
+          };
+          if (signal) {
+            if (signal.aborted) {
+              onAbort();
+            } else if (typeof signal.addEventListener === "function") signal.addEventListener("abort", onAbort, { once: true });
+          }
+          req.on("error", (err) => {
+            if (signal && typeof signal.removeEventListener === "function") signal.removeEventListener("abort", onAbort);
+            reject(err);
+          });
+          if (bodyBuf) req.write(bodyBuf);
+          req.end();
+        });
+      }
+      async function fetchLite(input, init = {}) {
+        let url = typeof input === "string" ? input : input && input.url || String(input);
+        let options = { ...init };
+        const redirectMode = options.redirect || "follow";
+        let method = (options.method || "GET").toUpperCase();
+        for (let hop = 0; hop <= 6; hop++) {
+          const { res } = await requestOnce(url, options);
+          const status = res.statusCode || 0;
+          const location = res.headers.location;
+          if (redirectMode === "follow" && location && [301, 302, 303, 307, 308].includes(status)) {
+            try {
+              res.resume();
+            } catch {
+            }
+            const next = new URL(location, url).toString();
+            if (status === 303 || (status === 301 || status === 302) && method === "POST") {
+              method = "GET";
+              options = { ...options, method: "GET", body: void 0 };
+              const h = normalizeHeaders(options.headers);
+              delete h["Content-Type"];
+              delete h["content-type"];
+              delete h["Content-Length"];
+              delete h["content-length"];
+              options.headers = h;
+            }
+            url = next;
+            continue;
+          }
+          const outHeaders = { ...res.headers };
+          const outStream = decodeStream(res);
+          const hasBody = !(method === "HEAD" || status === 204 || status === 304);
+          const response = new LiteResponse(status, res.statusMessage, outHeaders, hasBody ? outStream : null, url);
+          response.redirected = hop > 0;
+          return response;
+        }
+        throw new TypeError("Too many redirects");
+      }
+      module.exports = { fetch: fetchLite, LiteResponse, LiteHeaders };
+    }
+  });
+
   // addon/filter.js
   var require_filter = __commonJS({
     "addon/filter.js"(exports, module) {
@@ -3033,5 +3268,51 @@ refresh(); setInterval(refresh,5000);
   process.env.DEUTSCH_ULTRA_IOS = "1";
   process.env.PORT = process.env.DEUTSCH_ULTRA_PORT || "7811";
   process.env.DEUTSCH_ULTRA_CONFIG = process.env.DEUTSCH_ULTRA_CONFIG || __require("node:path").join(__dirname, "config.json");
-  require_server();
+  var _iosDebugFs = __require("node:fs");
+  var _iosDebugPath = __require("node:path").join(process.env.TMPDIR || process.env.HOME || __dirname, "stremio-debug.log");
+  function _iosLog(msg) {
+    try {
+      _iosDebugFs.appendFileSync(_iosDebugPath, `[${(/* @__PURE__ */ new Date()).toISOString()}] ${msg}
+`, "utf8");
+    } catch {
+    }
+  }
+  _iosLog(`ios-entry start tmp=${process.env.TMPDIR || ""} home=${process.env.HOME || ""} dirname=${__dirname} node=${process.version}`);
+  process.on("uncaughtException", (err) => _iosLog(`uncaughtException: ${err && err.stack || err}`));
+  process.on("unhandledRejection", (err) => _iosLog(`unhandledRejection: ${err && err.stack || err}`));
+  var _origConsoleLog = console.log.bind(console);
+  var _origConsoleError = console.error.bind(console);
+  console.log = (...args) => {
+    try {
+      _iosLog(args.map((a) => typeof a === "string" ? a : JSON.stringify(a)).join(" "));
+    } catch {
+    }
+    try {
+      _origConsoleLog(...args);
+    } catch {
+    }
+  };
+  console.error = (...args) => {
+    try {
+      _iosLog("ERR " + args.map((a) => a && a.stack || String(a)).join(" "));
+    } catch {
+    }
+    try {
+      _origConsoleError(...args);
+    } catch {
+    }
+  };
+  try {
+    const iosFetch = require_ios_fetch();
+    globalThis.fetch = iosFetch.fetch;
+    _iosLog("ios-fetch installed");
+  } catch (err) {
+    _iosLog(`ios-fetch install failed: ${err && err.stack || err}`);
+  }
+  try {
+    require_server();
+    _iosLog("server.js required");
+  } catch (err) {
+    _iosLog(`server.js load failed: ${err && err.stack || err}`);
+  }
 })();
