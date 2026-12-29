@@ -84,6 +84,7 @@ static NSString *StremioUAPIFromQuickConfig(NSString *quickConfig, NSArray<NSStr
             else if ([key isEqualToString:@"persistentkeepalive"]) uapi[@"persistent_keepalive_interval"] = val;
         }
     }
+    NSMutableString *out = [NSMutableString string];
     for (NSString *k in @[@"private_key", @"listen_port"]) {
         NSString *v = uapi[k];
         if (v.length) [out appendFormat:@"%@=%@\n", k, v];
