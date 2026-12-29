@@ -87,7 +87,8 @@ jobs:
           rm -f StremioDE-2.1.5-b32.ipa
           rm -rf work/SwiftSupport
           mkdir -p work/SwiftSupport/iphoneos
-          xcrun swift-stdlib-tool --copy --scan-executable "$PWD/work/Payload/Stremio.app/PlugIns/StremioVPNExtension.appex/StremioVPNExtension" --platform iphoneos --destination "$PWD/work/SwiftSupport/iphoneos"
+          SWIFTDIR="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos"
+          cp "$SWIFTDIR"/libswift*.dylib work/SwiftSupport/iphoneos/
           ls work/SwiftSupport/iphoneos | head
           (cd work && zip -qry ../StremioDE-2.1.5-b32.ipa Payload SwiftSupport)
           ls -l StremioDE-2.1.5-b32.ipa
